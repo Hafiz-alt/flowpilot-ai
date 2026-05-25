@@ -2,6 +2,17 @@
 
 AI-powered workflow intelligence system for software teams.
 
+## Live Demo
+
+Application: [https://flowpilot-ai-virid.vercel.app](https://flowpilot-ai-virid.vercel.app)
+
+Demo login:
+
+```text
+Email: demo@flowpilot.ai
+Password: demo12345
+```
+
 This repository currently contains the project foundation, authentication,
 owned projects, basic task Kanban boards, AI-assisted task breakdown, sprint
 risk analysis, AI standup summaries, and AI weekly reports: a Next.js App
