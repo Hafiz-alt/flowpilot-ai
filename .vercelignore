@@ -1,0 +1,10 @@
+# Secrets are configured through Vercel project environment variables.
+.env
+.env.*
+
+# Local-only data and generated/build artifacts.
+.flowpilot-db
+.next
+.vercel
+lib/generated
+node_modules
