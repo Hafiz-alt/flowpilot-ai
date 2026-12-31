@@ -1,6 +1,6 @@
 # FlowPilot AI
 
-AI-powered workflow intelligence system for software teams.
+AI-assisted workflow intelligence prototype for software projects. The current version focuses on individually owned workspaces, not shared-team collaboration.
 
 ## Live Demo
 
@@ -21,10 +21,10 @@ credential signup/login, and a JWT cookie session.
 
 ## Local Setup
 
-1. Install dependencies:
+1. Install dependencies from the committed lockfile (local checks were run on Node.js 24.24.0 and npm 11.21.3):
 
    ```bash
-   npm install
+   npm ci
    ```
 
 2. Copy `.env.example` to `.env`. Update `DATABASE_URL` for your PostgreSQL
@@ -39,7 +39,8 @@ credential signup/login, and a JWT cookie session.
    ```
 
 3. Start PostgreSQL. If PostgreSQL is not already installed locally, this
-   project includes a development-only local server command:
+   project includes a development-only local server command (requires permission
+   to initialize a local database and bind sockets):
 
    ```bash
    npm run db:start
@@ -48,7 +49,7 @@ credential signup/login, and a JWT cookie session.
    Leave that terminal running while using the app. Its database files are
    stored locally in `.flowpilot-db/` and are ignored by git.
 
-4. Apply the migrations and load the interview demo data:
+4. On a **new local development database**, apply migrations and load the interview demo data:
 
    ```bash
    npm run db:setup
@@ -85,7 +86,7 @@ PostgreSQL database.
    npx prisma migrate deploy
    ```
 
-4. For an interview demo deployment, load the sample projects once:
+4. For an isolated interview demo deployment only, load the sample projects once. Do not seed a production database: the seed uses public demo credentials and refreshes the demo projects.
 
    ```bash
    npm run db:seed
@@ -207,6 +208,17 @@ sample projects under the demo account. Other users' projects are not changed.
 - PDF/download export, project chat, notifications, teams, and vector search
   are not implemented.
 
+## Automated checks (no API credentials or database required)
+
+```bash
+npm ci
+npm test
+npm run lint
+npx tsc --noEmit
+```
+
+The seven regression tests in [`tests/ai.test.ts`](tests/ai.test.ts) cover deterministic task breakdown, sprint risk, standup and weekly-report fallbacks, empty projects, valid mocked provider responses, and fallback on malformed provider JSON or HTTP failure. Network requests are replaced by in-process mocks; the tests do not call Groq, rely on a token, or touch a database. All seven passed locally on Node.js 24.24.0, along with ESLint and the TypeScript check. This is not a full browser/authentication or live-provider test suite.
+
 ## Manual Test
 
 1. Run `npm run db:seed`, sign in using `demo@flowpilot.ai` and `demo12345`,
@@ -216,7 +228,8 @@ sample projects under the demo account. Other users' projects are not changed.
 3. Open `/auth/signup`, enter a name, email, and a password with at least eight
    characters, then submit.
 4. Confirm you arrive at `/dashboard` and see the account name, email, and
-   `ADMIN` role when this is the first stored account.
+   `ADMIN` role only when this is the first stored account; after running
+   the seed, newly created accounts should be `MEMBER`.
 5. Select **View projects**, create a project with a name and optional
    description, and confirm it appears in the list with `ACTIVE` status.
 6. Open the project card and add a task with a priority, optional due date,
@@ -226,8 +239,10 @@ sample projects under the demo account. Other users' projects are not changed.
 8. In **AI Task Breakdown**, describe a feature and select **Generate tasks**.
    Without `GROQ_API_KEY`, confirm fallback suggestions still appear.
 9. Select **Add to board** on a suggestion and confirm it appears in **Todo**.
-10. Add `GROQ_API_KEY`, restart the development server, and generate suggestions
-   again to test Groq mode.
+10. Optional live-provider check: add your own `GROQ_API_KEY`, restart the
+    development server, and generate suggestions again to test Groq mode. This
+    can use your API quota and sends selected feature/task data to the provider.
+    Skip it for the offline demo and use only synthetic or approved data.
 11. Open either seeded project and select **Analyze project risk**; confirm its
     overdue, high-priority, and blocker tasks produce useful risks and actions.
 12. Select **Generate standup** on a seeded project; confirm the completed,
